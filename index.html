@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz C++ - Prof. Isaí Castillo | Instituto Nazareno</title>
+    <style>
+        :root {
+            --nazareno-blue: #1a3a5c;
+            --nazareno-gold: #c49b2a;
+            --bg-soft: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --correct: #27ae60;
+            --incorrect: #e74c3c;
+            --border: #dcdde1;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #e8ecf1 0%, #f0f2f5 50%, #e2e6ea 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal */
+        .app-container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        /* Header institucional */
+        .header {
+            background: linear-gradient(135deg, #1a3a5c 0%, #0f2a45 100%);
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 4px solid var(--nazareno-gold);
+        }
+        .header-logo {
+            width: 56px;
+            height: 56px;
+            background: var(--nazareno-gold);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: #1a3a5c;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(196, 155, 42, 0.4);
+        }
+        .header-info h1 {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin-bottom: 2px;
+        }
+        .header-info .subtitle {
+            color: #c49b2a;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .header-info .catedratico {
+            color: #aab9c9;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Login Screen */
+        .screen {
+            display: none;
+            padding: 30px;
+            animation: fadeSlideIn 0.5s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-screen {
+            text-align: center;
+            padding: 50px 30px;
+        }
+        .login-screen h2 {
+            color: var(--nazareno-blue);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        .login-screen .welcome-msg {
+            color: #5a6c7d;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #f9fafb;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--nazareno-gold);
+            box-shadow: 0 0 0 4px rgba(196, 155, 42, 0.1);
+            background: #fff;
+        }
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+            transition: var(--transition);
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+        .btn-primary {
+            background: var(--nazareno-blue);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(26, 58, 92, 0.3);
+        }
+        .btn-primary:hover {
+            background: #0f2a45;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(26, 58, 92, 0.4);
+        }
+        .btn-gold {
+            background: var(--nazareno-gold);
+            color: #1a3a5c;
+            box-shadow: 0 6px 20px rgba(196, 155, 42, 0.3);
+        }
+        .btn-gold:hover {
+            background: #b3871f;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--nazareno-blue);
+            color: var(--nazareno-blue);
+        }
+        .btn-outline:hover {
+            background: #f0f4f8;
+        }
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+
+        /* Quiz screen */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .student-badge {
+            background: #f0f4f8;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--nazareno-blue);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .progress-info {
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            background: #f9fafb;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+        .timer {
+            background: #1a3a5c;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .question-card {
+            background: #f9fafb;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .question-number {
+            display: inline-block;
+            background: var(--nazareno-gold);
+            color: #1a3a5c;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            letter-spacing: -0.2px;
+        }
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            color: var(--text-dark);
+            user-select: none;
+        }
+        .option:hover {
+            border-color: var(--nazareno-gold);
+            background: #fffdf5;
+            transform: translateX(4px);
+        }
+        .option.selected {
+            border-color: var(--nazareno-blue);
+            background: #e8f0fe;
+            font-weight: 700;
+        }
+        .option.correct-show {
+            border-color: var(--correct) !important;
+            background: #eafaf1 !important;
+            color: #1a5c2a !important;
+        }
+        .option.incorrect-show {
+            border-color: var(--incorrect) !important;
+            background: #fdedec !important;
+            color: #a02020 !important;
+        }
+        .option-radio {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #b0b8c1;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .option.selected .option-radio {
+            border-color: var(--nazareno-blue);
+            background: var(--nazareno-blue);
+        }
+        .option.selected .option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        /* Exercise screen */
+        .exercise-editor {
+            background: #1e1e1e;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+            color: #d4d4d4;
+            position: relative;
+            overflow: hidden;
+        }
+        .exercise-editor .line-numbers {
+            position: absolute;
+            left: 15px;
+            top: 20px;
+            color: #858585;
+            font-size: 0.85rem;
+            line-height: 1.7;
+            pointer-events: none;
+            user-select: none;
+        }
+        .exercise-editor textarea {
+            width: 100%;
+            min-height: 180px;
+            background: transparent;
+            border: none;
+            color: #d4d4d4;
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            resize: vertical;
+            padding-left: 40px;
+            outline: none;
+            caret-color: #c49b2a;
+        }
+        .exercise-editor textarea::placeholder {
+            color: #5a5a5a;
+        }
+
+        /* Admin panel */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        .admin-table th {
+            background: var(--nazareno-blue);
+            color: #fff;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .admin-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        .admin-table tr:hover td {
+            background: #f8fafb;
+        }
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .score-high {
+            background: #eafaf1;
+            color: #1a5c2a;
+        }
+        .score-mid {
+            background: #fef9e7;
+            color: #7d6608;
+        }
+        .score-low {
+            background: #fdedec;
+            color: #a02020;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 15px;
+                gap: 10px;
+            }
+            .header-info h1 {
+                font-size: 1.1rem;
+            }
+            .screen {
+                padding: 20px 15px;
+            }
+            .question-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header fijo -->
+        <div class="header">
+            <div class="header-logo">IN</div>
+            <div class="header-info">
+                <h1>Instituto Nazareno</h1>
+                <div class="subtitle">Evaluación de C++</div>
+                <div class="catedratico">Catedrático: Isaí Castillo</div>
+            </div>
+        </div>
+
+        <!-- PANTALLA: LOGIN -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-screen">
+                <h2>🏫 Bienvenido al Quiz</h2>
+                <p class="welcome-msg">Temas: <strong>if, else, getch, int, char, conio.h, string</strong><br>30 preguntas + ejercicio final de programación</p>
+                <div class="input-group">
+                    <label for="studentName">👤 Nombre del alumno:</label>
+                    <input type="text" id="studentName" placeholder="Ingresa tu nombre completo..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="adminKey">🔑 Clave (admin para ver puntajes):</label>
+                    <input type="password" id="adminKey" placeholder="Opcional - solo administrador" autocomplete="off">
+                </div>
+                <button class="btn btn-primary" onclick="handleLogin()" style="width:100%;max-width:400px;">
+                    ▶ Iniciar Quiz
+                </button>
+                <button class="btn btn-outline btn-sm mt-20" onclick="showAdminPanel()" style="width:100%;max-width:400px;">
+                    🔍 Ver Puntajes (Admin)
+                </button>
+            </div>
+        </div>
+
+        <!-- PANTALLA: QUIZ -->
+        <div id="quizScreen" class="screen">
+            <div class="quiz-header">
+                <span class="student-badge">👤 <span id="displayName">Alumno</span></span>
+                <span class="progress-info" id="progressText">Pregunta 1/30</span>
+                <span class="timer">⏱ <span id="timerDisplay">00:00</span></span>
+            </div>
+            <div class="question-card" id="questionCard">
+                <span class="question-number" id="qNumber">Pregunta 1</span>
+                <div class="question-text" id="qText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline btn-sm" id="prevBtn" onclick="prevQuestion()" disabled>◀ Anterior</button>
+                <button class="btn btn-gold btn-sm" id="nextBtn" onclick="nextQuestion()">Siguiente ▶</button>
+                <button class="btn btn-primary btn-sm" id="finishBtn" onclick="finishQuiz()" style="display:none;">✅ Finalizar</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA: EJERCICIO -->
+        <div id="exerciseScreen" class="screen">
+            <h2 style="color:var(--nazareno-blue);">📝 Ejercicio de Programación</h2>
+            <p style="color:#5a6c7d;margin-bottom:15px;">
+                <strong>Instrucción:</strong> Escribe un programa en C++ que solicite al usuario un carácter usando <code>getch()</code>.
+                Si el carácter es una vocal (a,e,i,o,u mayúscula o minúscula), muestra "Es vocal". Si es una consonante,
+                muestra "Es consonante". Si es un dígito numérico, muestra "Es número". Usa <code>if/else</code>, <code>char</code>, <code>conio.h</code>.
+            </p>
+            <div class="exercise-editor">
+                <div class="line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15</div>
+                <textarea id="exerciseCode" placeholder="Escribe tu código C++ aquí..."></textarea>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline btn-sm" onclick="goBackToQuiz()">◀ Volver al Quiz</button>
+                <button class="btn btn-gold btn-sm" onclick="submitExercise()">📤 Enviar Ejercicio</button>
+            </div>
+            <div id="exerciseFeedback" class="text-center mt-20" style="font-weight:600;"></div>
+        </div>
+
+        <!-- PANTALLA: RESULTADOS -->
+        <div id="resultsScreen" class="screen text-center">
+            <h2 style="color:var(--nazareno-blue);">📊 Resultados</h2>
+            <div id="resultsContent"></div>
+            <button class="btn btn-primary mt-20" onclick="location.reload()">🔄 Reiniciar</button>
+        </div>
+
+        <!-- PANTALLA: ADMIN -->
+        <div id="adminScreen" class="screen">
+            <h2 style="color:var(--nazareno-blue);">🔐 Panel de Administrador</h2>
+            <p style="color:#5a6c7d;">Catedrático: <strong>Isaí Castillo</strong> | Instituto Nazareno</p>
+            <div id="adminContent">
+                <p style="text-align:center;color:#888;">Cargando puntajes...</p>
+            </div>
+            <button class="btn btn-outline btn-sm mt-20" onclick="hideAdminPanel()">◀ Volver al Login</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== BASE DE DATOS LOCAL ====================
+        const STORAGE_KEY = 'instituto_nazareno_quiz_scores';
+        let currentStudent = '';
+        let isAdmin = false;
+        let quizAnswers = new Array(30).fill(null);
+        let currentQuestionIndex = 0;
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let quizSubmitted = false;
+
+        // ==================== BANCO DE 30 PREGUNTAS ====================
+        const questions = [
+            { q: "¿Qué biblioteca se incluye para usar getch() en C++?", opts: ["iostream", "conio.h", "stdio.h", "stdlib.h"],
+                ans: 1 },
+            { q: "¿Cuál es la palabra clave para declarar una variable de tipo carácter?", opts: ["string", "char", "int",
+                    "void"
+                ], ans: 1 },
+            { q: "¿Qué tipo de dato se usa para almacenar números enteros?", opts: ["float", "double", "int", "char"],
+                ans: 2 },
+            { q: "¿Cómo se declara una variable string en C++ estándar?", opts: ["string nombre;", "char nombre;",
+                    "str nombre;", "text nombre;"
+                ], ans: 0 },
+            { q: "¿Qué evalúa la estructura if?", opts: ["Una asignación", "Una condición booleana", "Un bucle",
+                    "Una función"], ans: 1 },
+            { q: "¿Qué hace getch()?", opts: ["Lee un string completo", "Lee un carácter sin mostrarlo",
+                    "Muestra un mensaje", "Detiene la ejecución"], ans: 1 },
+            { q: "¿Cuál es el operador 'diferente de' en C++?", opts: ["==", "=", "!=", "<>"], ans: 2 },
+            { q: "¿Qué se ejecuta si la condición del if es falsa?", opts: ["El código dentro del if", "El código del else",
+                    "Nada", "Un bucle"], ans: 1 },
+            { q: "¿Para qué sirve conio.h?", opts: ["Entrada/salida estándar", "Funciones de consola como getch()",
+                    "Manejo de archivos", "Operaciones matemáticas"], ans: 1 },
+            { q: "¿Qué tipo de dato es 'Hola'?", opts: ["char", "int", "string", "bool"], ans: 2 },
+            { q: "¿Cuál es la sintaxis correcta de un if?", opts: ["if (condición) { }", "if condición { }",
+                    "if (condición) then { }", "if [condición] { }"
+                ], ans: 0 },
+            { q: "¿Qué retorna getch()?", opts: ["Un string", "Un entero", "Un carácter", "Un booleano"], ans: 2 },
+            { q: "¿Cómo se declara un entero llamado 'edad'?", opts: ["int edad;", "integer edad;", "entero edad;",
+                    "num edad;"
+                ], ans: 0 },
+            { q: "¿Qué hace el else if?", opts: ["Termina el programa", "Evalúa otra condición si la anterior fue falsa",
+                    "Inicia un bucle", "Declara una variable"], ans: 1 },
+            { q: "¿Qué biblioteca se necesita para usar string?", opts: ["conio.h", "iostream", "string", "stdio.h"],
+                ans: 2 },
+            { q: "¿Qué valor tiene 'a' en tipo char?", opts: ["a", "'a'", "\"a\"", "97"], ans: 1 },
+            { q: "¿Cuál es el operador lógico 'Y' en C++?", opts: ["&&", "||", "!", "&"], ans: 0 },
+            { q: "¿Qué sucede si no se incluye conio.h y se usa getch()?", opts: ["Funciona normal", "Error de compilación",
+                    "Advertencia", "Se ejecuta lento"], ans: 1 },
+            { q: "¿Cómo se concatena un string en C++?", opts: ["Con +", "Con &", "Con .", "Con ,"], ans: 0 },
+            { q: "¿Qué es 'else'?", opts: ["Una función", "Un bloque opcional del if", "Una variable", "Un bucle"],
+            ans: 1 },
+            { q: "¿Cuál es el rango típico de un int?", opts: ["-128 a 127", "-32768 a 32767", "0 a 255",
+                    "Depende del sistema"
+                ], ans: 3 },
+            { q: "¿Qué imprime 'cout << (5>3);'?", opts: ["5>3", "true", "1", "Error"], ans: 2 },
+            { q: "¿Para qué se usa #include?", opts: ["Declarar variables", "Incluir bibliotecas", "Definir funciones",
+                    "Iniciar main"], ans: 1 },
+            { q: "¿Qué carácter representa el fin de una instrucción?", opts: [".", ";", ":", ","], ans: 1 },
+            { q: "¿Cómo se lee un string con espacios?", opts: ["cin >>", "getline(cin, var)", "scanf", "gets"], ans: 1 },
+            { q: "¿Qué significa que una variable sea de tipo char?", opts: ["Almacena números", "Almacena un solo carácter",
+                    "Almacena texto largo", "Almacena booleanos"], ans: 1 },
+            { q: "¿Cuál es la función de 'if' anidado?", opts: ["Un if dentro de otro if", "Un if sin else",
+                    "Un if con múltiples condiciones", "Un bucle if"], ans: 0 },
+            { q: "¿Qué hace 'char c = getch();'?", opts: ["Espera una tecla y la guarda en c",
+                    "Muestra c en pantalla", "Cierra el programa", "Lee un número"], ans: 0 },
+            { q: "¿Cuál es la diferencia entre 'a' y \"a\"?", opts: ["Ninguna", "'a' es char, \"a\" es string",
+                    "\"a\" es char, 'a' es string", "Ambos son string"], ans: 1 },
+            { q: "¿Qué ocurre si un if no tiene llaves {}?", opts: ["Error siempre", "Solo ejecuta la primera instrucción",
+                    "Ejecuta todo", "No compila"], ans: 1 }
+        ];
+
+        // ==================== FUNCIONES DE NAVEGACIÓN ====================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function handleLogin() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const adminKey = document.getElementById('adminKey').value.trim();
+            if (!nameInput && !adminKey) {
+                alert('⚠️ Por favor ingresa tu nombre para continuar.');
+                return;
+            }
+            if (adminKey === 'admin123') {
+                isAdmin = true;
+                currentStudent = nameInput || 'Administrador';
+                showAdminPanelDirect();
+                return;
+            }
+            if (!nameInput) {
+                alert('⚠️ El nombre es obligatorio.');
+                return;
+            }
+            isAdmin = false;
+            currentStudent = nameInput;
+            document.getElementById('displayName').textContent = currentStudent;
+            resetQuiz();
+            showScreen('quizScreen');
+            startTimer();
+            renderQuestion();
+        }
+
+        function resetQuiz() {
+            quizAnswers = new Array(30).fill(null);
+            currentQuestionIndex = 0;
+            quizSubmitted = false;
+            timerSeconds = 0;
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('timerDisplay').textContent = '00:00';
+            document.getElementById('finishBtn').style.display = 'none';
+            document.getElementById('nextBtn').style.display = '';
+            updateProgress();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                const secs = (timerSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('qNumber').textContent = `Pregunta ${currentQuestionIndex + 1}`;
+            document.getElementById('qText').textContent = q.q;
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            q.opts.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                if (quizAnswers[currentQuestionIndex] === idx) div.classList.add('selected');
+                div.innerHTML = `<span class="option-radio"></span>${opt}`;
+                div.onclick = () => selectOption(idx, div);
+                container.appendChild(div);
+            });
+            updateNavButtons();
+            updateProgress();
+            // Mostrar botón finalizar si es última pregunta
+            if (currentQuestionIndex === 29) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('finishBtn').style.display = '';
+            } else {
+                document.getElementById('nextBtn').style.display = '';
+                document.getElementById('finishBtn').style.display = 'none';
+            }
+        }
+
+        function selectOption(idx, element) {
+            if (quizSubmitted) return;
+            quizAnswers[currentQuestionIndex] = idx;
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            element.classList.add('selected');
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < 29) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+        }
+
+        function updateProgress() {
+            document.getElementById('progressText').textContent =
+                `Pregunta ${currentQuestionIndex + 1}/30`;
+        }
+
+        function finishQuiz() {
+            const unanswered = quizAnswers.filter(a => a === null).length;
+            if (unanswered > 0 && !confirm(
+                    `⚠️ Tienes ${unanswered} pregunta(s) sin responder. ¿Deseas finalizar de todos modos?`)) {
+                return;
+            }
+            stopTimer();
+            quizSubmitted = true;
+            // Calcular puntuación
+            let score = 0;
+            quizAnswers.forEach((ans, i) => {
+                if (ans === questions[i].ans) score++;
+            });
+            // Guardar en localStorage
+            saveScore(currentStudent, score, timerSeconds);
+            // Mostrar ejercicio
+            showScreen('exerciseScreen');
+            document.getElementById('exerciseFeedback').textContent = '';
+            document.getElementById('exerciseCode').value = '';
+            // Guardar estado para volver
+            window._quizScore = score;
+            window._quizTime = timerSeconds;
+        }
+
+        function goBackToQuiz() {
+            showScreen('quizScreen');
+            renderQuestion();
+        }
+
+        function submitExercise() {
+            const code = document.getElementById('exerciseCode').value.trim();
+            const feedback = document.getElementById('exerciseFeedback');
+            if (!code) {
+                feedback.textContent = '❌ Por favor escribe tu código antes de enviar.';
+                feedback.style.color = '#e74c3c';
+                return;
+            }
+            // Validación simple del código
+            const hasGetch = /getch\s*\(/i.test(code);
+            const hasIf = /if\s*\(/i.test(code);
+            const hasChar = /char\s+/i.test(code);
+            const hasConio = /conio\.h/i.test(code) || /#include\s*<conio\.h>/i.test(code);
+            const hasVocalLogic = /vocal/i.test(code) || /[aeiou]/i.test(code);
+            const hasConsonante = /consonante/i.test(code);
+            const hasNumero = /número|numero|digito|dígito|[0-9]/.test(code);
+
+            let checks = [];
+            if (hasGetch) checks.push('✅ getch()');
+            else checks.push('❌ getch()');
+            if (hasIf) checks.push('✅ if/else');
+            else checks.push('❌ if/else');
+            if (hasChar) checks.push('✅ char');
+            else checks.push('❌ char');
+            if (hasConio) checks.push('✅ conio.h');
+            else checks.push('❌ conio.h');
+            if (hasVocalLogic && hasConsonante && hasNumero) checks.push('✅ Lógica de clasificación');
+            else checks.push('⚠️ Lógica incompleta');
+
+            feedback.innerHTML = `<strong>Revisión automática:</strong><br>${checks.join('<br>')}<br><br>
+        <span style="color:#27ae60;">📤 Ejercicio enviado. El catedrático Isaí Castillo lo revisará.</span>`;
+            feedback.style.color = '#2c3e50';
+
+            // Después de 3 segundos, mostrar resultados finales
+            setTimeout(() => {
+                showFinalResults();
+            }, 2500);
+        }
+
+        function showFinalResults() {
+            stopTimer();
+            const score = window._quizScore || 0;
+            const time = window._quizTime || timerSeconds;
+            const mins = Math.floor(time / 60);
+            const secs = time % 60;
+            const percentage = Math.round((score / 30) * 100);
+            let grade = '';
+            if (percentage >= 90) grade = '🌟 Excelente';
+            else if (percentage >= 70) grade = '👍 Bueno';
+            else if (percentage >= 50) grade = '📖 Regular';
+            else grade = '📚 Necesita refuerzo';
+
+            document.getElementById('resultsContent').innerHTML = `
+        <div style="font-size:3rem;margin:10px 0;">${percentage >= 70 ? '🎉' : '📝'}</div>
+        <h3>${currentStudent}</h3>
+        <p><strong>Puntuación:</strong> ${score}/30 (${percentage}%)</p>
+        <p><strong>Tiempo:</strong> ${mins}m ${secs}s</p>
+        <p><strong>Calificación:</strong> ${grade}</p>
+        <p style="color:#5a6c7d;font-size:0.9rem;">Catedrático: Isaí Castillo<br>Instituto Nazareno</p>
+      `;
+            showScreen('resultsScreen');
+        }
+
+        // ==================== ALMACENAMIENTO LOCAL ====================
+        function saveScore(name, score, timeSeconds) {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            records.push({
+                name: name,
+                score: score,
+                total: 30,
+                percentage: Math.round((score / 30) * 100),
+                time: timeSeconds,
+                date: new Date().toLocaleString('es-HN'),
+                timestamp: Date.now()
+            });
+            // Mantener solo últimos 100 registros
+            if (records.length > 100) records = records.slice(-100);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function getScores() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').reverse();
+        }
+
+        // ==================== ADMIN PANEL ====================
+        function showAdminPanel() {
+            const adminKey = document.getElementById('adminKey').value.trim();
+            if (adminKey !== 'admin123') {
+                alert('🔐 Se requiere la clave de administrador en el campo correspondiente.');
+                return;
+            }
+            showAdminPanelDirect();
+        }
+
+        function showAdminPanelDirect() {
+            showScreen('adminScreen');
+            renderAdminTable();
+        }
+
+        function hideAdminPanel() {
+            showScreen('loginScreen');
+            document.getElementById('adminKey').value = '';
+        }
+
+        function renderAdminTable() {
+            const scores = getScores();
+            const container = document.getElementById('adminContent');
+            if (scores.length === 0) {
+                container.innerHTML =
+                    '<p style="text-align:center;color:#888;">No hay puntajes registrados aún.</p>';
+                return;
+            }
+            let html = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Alumno</th>
+              <th>Puntaje</th>
+              <th>%</th>
+              <th>Tiempo</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+            scores.forEach((s, i) => {
+                const mins = Math.floor(s.time / 60);
+                const secs = s.time % 60;
+                let badgeClass = s.percentage >= 80 ? 'score-high' : s.percentage >= 50 ?
+                    'score-mid' : 'score-low';
+                html += `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${s.name}</strong></td>
+            <td>${s.score}/${s.total}</td>
+            <td><span class="score-badge ${badgeClass}">${s.percentage}%</span></td>
+            <td>${mins}m ${secs}s</td>
+            <td>${s.date}</td>
+          </tr>
+        `;
+            });
+            html += '</tbody></table>';
+            html +=
+                `<p style="text-align:center;margin-top:10px;color:#5a6c7d;">Total de registros: <strong>${scores.length}</strong></p>`;
+            html +=
+                `<button class="btn btn-gold btn-sm" onclick="exportScores()" style="margin-top:10px;">📥 Exportar CSV</button>`;
+            container.innerHTML = html;
+        }
+
+        function exportScores() {
+            const scores = getScores();
+            if (scores.length === 0) {
+                alert('No hay datos para exportar.');
+                return;
+            }
+            let csv = 'Alumno,Puntaje,Total,Porcentaje,Tiempo(s),Fecha\n';
+            scores.forEach(s => {
+                csv +=
+                    `"${s.name}",${s.score},${s.total},${s.percentage}%,${s.time},"${s.date}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `puntajes_instituto_nazareno_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.getElementById('loginScreen').classList.contains('active')) {
+                handleLogin();
+            }
+        });
+    </script>
+</body>
+</html>
